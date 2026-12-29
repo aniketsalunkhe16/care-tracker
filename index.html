@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff4d6d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CareTrack" />
+  <title>CareTrack — Daily Skin & Hair Routine</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ff4d6d'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='56'>✨</text></svg>" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #181a2a;
+      --muted: #646a85;
+      --border: #e7e9f3;
+      --shadow: 0 8px 24px rgba(24, 26, 42, 0.07);
+      --radius: 18px;
+      --coral: linear-gradient(135deg, #ff5e62, #ff9966);
+      --teal: linear-gradient(135deg, #00b4db, #0083b0);
+      --gold: linear-gradient(135deg, #f7971e, #ffd200);
+      --emerald: linear-gradient(135deg, #11998e, #38ef7d);
+      --pink: linear-gradient(135deg, #ec008c, #fc6767);
+      --indigo: linear-gradient(135deg, #4e54c8, #8f94fb);
+      --accent: #ff4d6d;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg); color: var(--text);
+      overscroll-behavior-y: contain;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      max-width: 780px; margin: 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--coral); color: #fff;
+      display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; padding: 6px 11px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); cursor: pointer;
+    }
+    .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #a0a6bd; }
+    .sync-pill.synced { border-color: #b7f0d2; background: #ecfdf5; color: #059669; }
+    .sync-pill.synced .dot { background: #10b981; }
+    .sync-pill.syncing { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+    .sync-pill.syncing .dot { background: #f59e0b; }
+
+    /* Main Container */
+    main {
+      max-width: 780px; margin: 0 auto;
+      padding: 14px 14px calc(92px + var(--safe-bottom));
+    }
+    .tab-view { display: none; animation: fadeIn 0.2s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Hero Progress Card */
+    .hero-card {
+      background: linear-gradient(135deg, #1d1e33 0%, #312e59 100%);
+      color: #fff; border-radius: 22px; padding: 16px;
+      box-shadow: 0 12px 30px rgba(29, 30, 51, 0.22);
+      margin-bottom: 14px;
+    }
+    .date-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .date-nav-btn {
+      width: 36px; height: 36px; border-radius: 12px; border: none;
+      background: rgba(255, 255, 255, 0.14); color: #fff;
+      font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+    .date-center { text-align: center; flex: 1; }
+    .date-picker {
+      background: rgba(255, 255, 255, 0.14); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px;
+      padding: 6px 10px; font-weight: 700; font-size: 14px; font-family: inherit;
+    }
+    .date-picker::-webkit-calendar-picker-indicator { filter: invert(1); }
+    .day-badge {
+      display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: rgba(255, 210, 0, 0.22); color: #ffe066;
+    }
+    .progress-top {
+      display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;
+    }
+    .progress-pct { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+    .progress-sub { font-size: 12px; color: #cfd3ec; font-weight: 600; }
+    .bar-track {
+      height: 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 999px; width: 0%;
+      background: linear-gradient(90deg, #ff5e62, #ffd200, #38ef7d);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smart Toggles & Chips */
+    .controls-box {
+      background: var(--card); border-radius: var(--radius); padding: 12px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .toggle-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .toggle-btn {
+      flex: 1; min-width: 145px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; border-radius: 13px; border: 1.5px solid var(--border);
+      background: #fafbff; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .toggle-btn.on {
+      border-color: #0099c6; background: #e6f8fd; color: #006c8e;
+    }
+    .toggle-btn.on-pink {
+      border-color: #ec008c; background: #fff0f7; color: #b5006b;
+    }
+    .chip-scroll {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; border: 1px solid var(--border); background: #fff;
+      color: var(--muted); font-size: 12px; font-weight: 700; padding: 7px 12px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Jump Pills */
+    .jump-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none;
+    }
+    .jump-bar::-webkit-scrollbar { display: none; }
+    .jump-pill {
+      white-space: nowrap; font-size: 12px; font-weight: 800; color: #fff;
+      padding: 7px 13px; border-radius: 999px; border: none; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Prominent Section Cards */
+    .section-block {
+      margin-bottom: 20px; border-radius: 22px; overflow: hidden;
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .section-banner {
+      padding: 15px 16px; color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .section-banner h2 {
+      margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -0.2px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-banner p { margin: 3px 0 0; font-size: 12px; opacity: 0.92; font-weight: 600; }
+    .section-counter {
+      background: rgba(255, 255, 255, 0.24); backdrop-filter: blur(6px);
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      white-space: nowrap;
+    }
+    .task-list { padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+
+    /* Task Card */
+    .task-card {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 12px; border-radius: 15px;
+      border: 1.5px solid var(--border); background: #fff;
+      cursor: pointer; transition: transform 0.12s, background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .task-card:active { transform: scale(0.985); }
+    .task-card.done {
+      background: #f2fdf7; border-color: #a7f3d0;
+    }
+    .task-card.done .task-title { text-decoration: line-through; color: #4b7a63; }
+    .task-card.stopped {
+      background: #fff5f5; border-color: #fecaca; opacity: 0.9;
+    }
+    .check-circle {
+      width: 26px; height: 26px; min-width: 26px; border-radius: 50%;
+      border: 2.5px solid #cbd1e3; display: grid; place-items: center;
+      margin-top: 2px; font-size: 14px; font-weight: 900; color: transparent;
+      transition: all 0.2s;
+    }
+    .task-card.done .check-circle {
+      background: #10b981; border-color: #10b981; color: #fff;
+      transform: scale(1.06);
+    }
+    .task-card.stopped .check-circle {
+      background: #ef4444; border-color: #ef4444; color: #fff;
+    }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title { font-size: 14.5px; font-weight: 800; line-height: 1.3; margin-bottom: 3px; }
+    .task-desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .task-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .tag {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: #eef1fa; color: #444b6e;
+    }
+    .tag.warn { background: #fee2e2; color: #b91c1c; }
+    .tag.info { background: #e0f2fe; color: #0369a1; }
+    .tag.ok { background: #dcfce7; color: #15803d; }
+
+    /* Safety Alert Banner */
+    .safety-box {
+      background: #fff1f2; border: 1.5px solid #fecdd3; color: #9f1239;
+      border-radius: 16px; padding: 13px 14px; font-size: 12.5px; line-height: 1.5;
+      margin-bottom: 14px; font-weight: 600;
+    }
+
+    /* Analytics / Loop Style */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 26px; font-weight: 900; margin-top: 4px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 900; }
+
+    /* Heatmap */
+    .heatmap-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .hm-head { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); }
+    .hm-cell {
+      aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; cursor: pointer; background: #f3f5fa; color: var(--muted);
+    }
+    .hm-cell.lv1 { background: #fef08a; color: #854d0e; border-color: #fde047; }
+    .hm-cell.lv2 { background: #86efac; color: #14532d; border-color: #4ade80; }
+    .hm-cell.lv3 { background: #10b981; color: #fff; border-color: #059669; }
+    .hm-cell.today { outline: 2.5px solid #ff4d6d; outline-offset: 1px; }
+
+    /* Loop Matrix */
+    .matrix-wrap { overflow-x: auto; }
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .matrix-table th, .matrix-table td { padding: 7px 5px; text-align: center; border-bottom: 1px solid var(--border); }
+    .matrix-table th:first-child, .matrix-table td:first-child { text-align: left; font-weight: 700; min-width: 145px; }
+    .m-dot {
+      display: inline-block; width: 16px; height: 16px; border-radius: 5px; background: #e9ecf5;
+    }
+    .m-dot.hit { background: #10b981; }
+    .m-dot.stop { background: #fca5a5; }
+
+    /* Course Timeline */
+    .course-row { margin-bottom: 11px; }
+    .course-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; margin-bottom: 5px; }
+    .course-bar { height: 8px; border-radius: 999px; background: #edf0f7; overflow: hidden; }
+    .course-fill { height: 100%; border-radius: 999px; background: var(--indigo); }
+    .course-fill.ended { background: #ef4444; }
+
+    /* Progress Letter */
+    .letter-paper {
+      background: #fff; border: 1px solid #d9deec; border-radius: 16px;
+      padding: 18px; line-height: 1.55; font-size: 13.5px;
+    }
+    .letter-head {
+      border-bottom: 2px solid #181a2a; padding-bottom: 10px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    }
+    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+      font-family: inherit; font-size: 13.5px; background: #fafbff;
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+    .btn {
+      flex: 1; min-width: 130px; padding: 12px 14px; border-radius: 13px; border: none;
+      font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .btn-primary { background: var(--coral); color: #fff; box-shadow: 0 6px 16px rgba(255, 77, 109, 0.28); }
+    .btn-google { background: #1a73e8; color: #fff; box-shadow: 0 6px 16px rgba(26, 115, 232, 0.25); }
+    .btn-dark { background: #181a2a; color: #fff; }
+    .btn-soft { background: #eef1fa; color: #181a2a; }
+    .btn-green { background: #10b981; color: #fff; }
+
+    /* Bottom Navigation (Android / Chrome friendly) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+      display: flex; justify-content: space-around; max-width: 100%;
+    }
+    .nav-btn {
+      flex: 1; max-width: 160px; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 4px; border-radius: 14px; color: var(--muted);
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); background: #fff0f3; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+      background: #181a2a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 90; transition: all 0.25s;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24); white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Confetti Canvas */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; }
+
+    /* Print Styling for Doctor Revisit Letter */
+    @media print {
+      .topbar, .bottom-nav, .no-print, #tab-today, #tab-analytics, #tab-drive { display: none !important; }
+      #tab-letter { display: block !important; }
+      body { background: #fff; }
+      main { padding: 0; max-width: 100%; }
+      .letter-paper { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">✨</div>
+        <div>
+          <h1>CareTrack Routine</h1>
+          <small>Dr. Kunal Bhandari • Suvin Skin &amp; Hair</small>
+        </div>
+      </div>
+      <button class="sync-pill" id="syncPill" onclick="switchTab('drive')">
+        <span class="dot"></span>
+        <span id="syncPillText">Local Only</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: DAILY ROUTINE -->
+    <section id="tab-today" class="tab-view active">
+      <div class="hero-card">
+        <div class="date-bar">
+          <button class="date-nav-btn" onclick="shiftDate(-1)" aria-label="Previous day">‹</button>
+          <div class="date-center">
+            <input type="date" id="datePicker" class="date-picker" onchange="selectDate(this.value)" />
+            <div><span class="day-badge" id="dayBadge">Day 1 of Treatment</span></div>
+          </div>
+          <button class="date-nav-btn" onclick="shiftDate(1)" aria-label="Next day">›</button>
+        </div>
+        <div class="progress-top">
+          <div class="progress-pct" id="progressPct">0%</div>
+          <div class="progress-sub" id="progressCount">0 / 0 completed</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="progressBar"></div></div>
+      </div>
+
+      <div id="safetyAlertContainer"></div>
+
+      <div class="controls-box">
+        <div class="toggle-row">
+          <button class="toggle-btn" id="washToggle" onclick="toggleDayFlag('hairWash')">
+            <span>🧴 Hair Wash Day (3×/wk)</span>
+            <span id="washState">OFF</span>
+          </button>
+          <button class="toggle-btn" id="curlzToggle" onclick="toggleGlobalFlag('useCurlzmoist')">
+            <span>💆 Curlzmoist (Wk 2+)</span>
+            <span id="curlzState">OFF</span>
+          </button>
+        </div>
+        <div class="chip-scroll" id="filterChips">
+          <button class="chip active" onclick="setFilter('all', this)">All Tasks</button>
+          <button class="chip" onclick="setFilter('remaining', this)">Remaining</button>
+          <button class="chip" onclick="setFilter('tablets', this)">Tablets</button>
+          <button class="chip" onclick="setFilter('face', this)">Face</button>
+          <button class="chip" onclick="setFilter('legs', this)">Legs</button>
+          <button class="chip" onclick="setFilter('neck', this)">Neck &amp; Arms</button>
+          <button class="chip" onclick="setFilter('hair', this)">Hair</button>
+        </div>
+      </div>
+
+      <div class="jump-bar" id="jumpBar"></div>
+      <div id="sectionsContainer"></div>
+    </section>
+
+    <!-- TAB 2: LOOP ANALYTICS -->
+    <section id="tab-analytics" class="tab-view">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Current Streak</div>
+          <div class="kpi-val" id="kpiStreak">0d</div>
+          <div class="kpi-sub">Days with ≥70% done</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Consistency</div>
+          <div class="kpi-val" id="kpiAvg">0%</div>
+          <div class="kpi-sub">Avg across logged days</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Days Tracked</div>
+          <div class="kpi-val" id="kpiDays">0</div>
+          <div class="kpi-sub">Total active days</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Revisit Countdown</div>
+          <div class="kpi-val" id="kpiRevisit">60d</div>
+          <div class="kpi-sub">Target: Day 60–75</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;">📅 Monthly Activity Heatmap</h3>
+          <div style="display:flex;gap:6px;">
+            <button class="chip" onclick="shiftMonth(-1)">‹</button>
+            <span id="heatmapMonthLabel" style="font-size:12.5px;font-weight:800;align-self:center;"></span>
+            <button class="chip" onclick="shiftMonth(1)">›</button>
+          </div>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">🔁 Loop Habit Matrix</h3>
+          <div style="display:flex;gap:5px;">
+            <button class="chip active" id="m7" onclick="setMatrixRange(7)">7D</button>
+            <button class="chip" id="m14" onclick="setMatrixRange(14)">14D</button>
+            <button class="chip" id="m30" onclick="setMatrixRange(30)">30D</button>
+          </div>
+        </div>
+        <div class="matrix-wrap">
+          <table class="matrix-table" id="matrixTable"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⏳ Prescription Course Deadlines</h3>
+        <div id="courseTimeline"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DOCTOR REVISIT LETTER -->
+    <section id="tab-letter" class="tab-view">
+      <div class="card no-print">
+        <h3>📝 Customize Revisit Report</h3>
+        <div class="input-grid">
+          <div class="field">
+            <label>Patient Name</label>
+            <input type="text" id="patientName" placeholder="Enter name" oninput="saveMeta()" />
+          </div>
+          <div class="field">
+            <label>Current Weight (kg)</label>
+            <input type="text" id="currentWeight" placeholder="e.g. 79 kg" oninput="saveMeta()" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Notes for Doctor (side effects, skin/hair changes)</label>
+          <textarea id="doctorNotes" rows="3" placeholder="e.g. Leg itching settled by Day 4, stopped Halox-F on Day 10..." oninput="saveMeta()"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+          <button class="btn btn-dark" onclick="copyLetterText()">📋 Copy for WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="letter-paper" id="letterPaper"></div>
+    </section>
+
+    <!-- TAB 4: GOOGLE DRIVE OAUTH & SHARE -->
+    <section id="tab-drive" class="tab-view">
+      <div class="card">
+        <h3>☁️ Google Drive Private Sync (OAuth 2.0)</h3>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;line-height:1.5;">
+          Each person signs in with their <strong>own Gmail</strong>. All ticks and prescription photos save privately inside <strong>their own</strong> Google Drive folder (<code>SkinHairTracker_Vault</code>).
+        </p>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Google OAuth 2.0 Web Client ID</label>
+          <input type="text" id="clientIdInput" placeholder="1234567890-xxxx.apps.googleusercontent.com" oninput="saveClientId()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-google" onclick="signInGoogle()">🔐 Sign in with Google Drive</button>
+          <button class="btn btn-green" onclick="syncWithDrive(true)">🔄 Sync Now</button>
+        </div>
+
+        <div id="driveStatusBox" style="margin-top:12px;font-size:12.5px;color:var(--muted);font-weight:600;">
+          Not signed in. Data is safely saved in this browser.
+        </div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:6px;">📸 Upload Prescription Photo to Your Drive Vault</label>
+          <input type="file" id="rxUploadInput" accept="image/*,.pdf" onchange="uploadPrescriptionToDrive(this)" style="font-size:13px;width:100%;" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ Treatment Start Date</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+          Used to calculate exact Day #, 5-day Dezlorid stop, 10-day Halox-F stop, and 60–75 day revisit.
+        </p>
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" id="startDateInput" onchange="updateStartDate(this.value)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📲 Share &amp; Offline Backup</h3>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="shareAppLink()">📤 Share App Link (WhatsApp)</button>
+          <button class="btn btn-soft" onclick="exportBackup()">⬇️ Download JSON Backup</button>
+        </div>
+        <div class="btn-row">
+          <label class="btn btn-soft" style="cursor:pointer;">
+            ⬆️ Restore JSON Backup
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(this)" />
+          </label>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5;">
+          <strong>Android Chrome Tip:</strong> Tap <strong>⋮ (top right) → Add to Home screen → Install</strong> so this opens full-screen like a native app.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-today" onclick="switchTab('today')">
+      <span class="ico">✅</span><span>Today</span>
+    </button>
+    <button class="nav-btn" id="nav-analytics" onclick="switchTab('analytics')">
+      <span class="ico">📊</span><span>Analytics</span>
+    </button>
+    <button class="nav-btn" id="nav-letter" onclick="switchTab('letter')">
+      <span class="ico">📄</span><span>Letter</span>
+    </button>
+    <button class="nav-btn" id="nav-drive" onclick="switchTab('drive')">
+      <span class="ico">☁️</span><span>Drive</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // PASTE YOUR GOOGLE OAUTH WEB CLIENT ID BETWEEN THE QUOTES BELOW ONCE READY
+    // =========================================================================
+    const DEFAULT_GOOGLE_CLIENT_ID = "";
+
+    const STORAGE_KEY = "caretrack_suvin_v2";
+    const DRIVE_FOLDER_NAME = "SkinHairTracker_Vault";
+    const DRIVE_FILE_NAME = "care_tracker_data.json";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+
+    const SECTIONS = [
+      { id: "morning", title: "1. Wake Up & Morning", sub: "Exercise + Morning Tablets", icon: "🌅", bg: "var(--coral)" },
+      { id: "bath", title: "2. Bath & Hair Care", sub: "Pre-bath oil, gentle cleanse & hair wash", icon: "🚿", bg: "var(--teal)" },
+      { id: "sunscreen", title: "3. 9:00 AM Sunscreens", sub: "Strict UV protection for face & neck", icon: "☀️", bg: "var(--gold)" },
+      { id: "midday", title: "4. Midday Hydration", sub: "Keep leg skin barrier moisturized", icon: "💧", bg: "var(--emerald)" },
+      { id: "evening", title: "5. Evening Face Care", sub: "Cleanse & soothe facial skin", icon: "🌇", bg: "var(--pink)" },
+      { id: "night", title: "6. Night & 10 PM Sleep", sub: "Overnight actives, tablets & rest", icon: "🌙", bg: "var(--indigo)" }
+    ];
+
+    const TASKS = [
+      // Morning
+      { id: "strength_30", section: "morning", cat: "lifestyle", title: "30 Mins Strength Training", desc: "Daily workout to improve insulin sensitivity for Acanthosis Nigricans.", duration: "Daily", maxDays: null },
+      { id: "canthex_am", section: "morning", cat: "tablets", title: "Tab. Canthex (1-0-0)", desc: "1 tablet in the morning for 100 days (Alpha-Lipoic Acid, Chromium, Biotin, Zinc).", duration: "100 Days", maxDays: 100 },
+      { id: "dezlorid_am", section: "morning", cat: "tablets", title: "Tab. Dezlorid 5 mg — Morning (1-0-1)", desc: "Antihistamine for leg itching. Strictly 5 days only.", duration: "5 Days ONLY", maxDays: 5, criticalStop: true },
+      { id: "curlzmoist_am", section: "morning", cat: "hair", title: "Curlzmoist Cream (Hair Strands)", desc: "Apply every morning on hair strands if frizz shows no improvement after 2 weeks.", duration: "2–3 Months (Wk 2+)", maxDays: 105, conditionalCurlz: true },
+
+      // Bath & Hair
+      { id: "hair_oil", section: "bath", cat: "hair", title: "Coconut Oil on Hair (1 Hr Before Wash)", desc: "Apply 1 hour before headwash to protect strands from moisture loss.", duration: "3× / Week", maxDays: null, hairWashOnly: true },
+      { id: "leg_oil", section: "bath", cat: "legs", title: "Coconut Oil on Legs (30 Mins Before Bath)", desc: "Coat legs 30 mins before bathing so soap doesn't strip skin oils.", duration: "Daily", maxDays: null },
+      { id: "mild_soap", section: "bath", cat: "legs", title: "Bath with Mild Soap", desc: "Use a gentle, non-drying soap on body & legs.", duration: "Daily", maxDays: null },
+      { id: "glogeous_am", section: "bath", cat: "face", title: "Glogeous Facewash (Morning)", desc: "Gentle glycolic & aloe cleanser for face.", duration: "2 Months", maxDays: 60 },
+      { id: "hair_shampoo", section: "bath", cat: "hair", title: "Shampoo Hair", desc: "Wash hair thoroughly (thrice weekly schedule).", duration: "3× / Week", maxDays: null, hairWashOnly: true },
+      { id: "keraleo_mask", section: "bath", cat: "hair", title: "Keraleo Hair Mask (Wet Hair, 5–7 Mins)", desc: "Apply on wet hair after shampoo, leave 5–7 minutes, then rinse.", duration: "3× / Week", maxDays: null, hairWashOnly: true },
+      { id: "moisawave_1", section: "bath", cat: "legs", title: "Moisawave Moist Lotion — Dose 1 of 4", desc: "Apply generously on legs immediately after bath (1-1-1-1).", duration: "Daily", maxDays: null },
+
+      // 9 AM Sunscreens
+      { id: "uv_gold_face", section: "sunscreen", cat: "face", title: "UV Doux Gold Sunscreen — Face (9:00 AM)", desc: "Continue daily facial sun protection (100 g pack).", duration: "2 Months", maxDays: 60 },
+      { id: "uv_dtan_neck", section: "sunscreen", cat: "neck", title: "UV Doux D-Tan Sunscreen — Neck ONLY (9:00 AM)", desc: "Protects neck skin treated overnight with Tyrodin lotion.", duration: "3 Months", maxDays: 90 },
+
+      // Midday
+      { id: "moisawave_2", section: "midday", cat: "legs", title: "Moisawave Moist Lotion — Dose 2 of 4", desc: "Midday leg moisturizing to repair dryness.", duration: "Daily", maxDays: null },
+      { id: "moisawave_3", section: "midday", cat: "legs", title: "Moisawave Moist Lotion — Dose 3 of 4", desc: "Afternoon leg moisturizing (3rd application).", duration: "Daily", maxDays: null },
+
+      // Evening
+      { id: "glogeous_pm", section: "evening", cat: "face", title: "Glogeous Facewash (Evening)", desc: "Wash away sunscreen and grime before evening cream.", duration: "2 Months", maxDays: 60 },
+      { id: "dewsoft_pm", section: "evening", cat: "face", title: "Dewsoft Premia Moisturizer (Evening)", desc: "Continue applying in the evening to hydrate facial skin.", duration: "2 Months", maxDays: 60 },
+
+      // Night & Sleep
+      { id: "dezlorid_pm", section: "night", cat: "tablets", title: "Tab. Dezlorid 5 mg — Night (1-0-1)", desc: "Night antihistamine dose. Strictly 5 days only.", duration: "5 Days ONLY", maxDays: 5, criticalStop: true },
+      { id: "ohydra_pm", section: "night", cat: "tablets", title: "Tab. O'Hydra (0-0-1)", desc: "1 tablet at night for internal skin hydration (30–60 days).", duration: "30–60 Days", maxDays: 60 },
+      { id: "moisawave_4", section: "night", cat: "legs", title: "Moisawave Moist Lotion — Dose 4 of 4", desc: "Final leg moisturizing coat before bed.", duration: "Daily", maxDays: null },
+      { id: "halox_f", section: "night", cat: "legs", title: "Halox-F Cream — Leg Patches ONLY", desc: "Apply thin layer ONLY on patches every night. STOP strictly after 10 days.", duration: "10 Days ONLY → STOP", maxDays: 10, criticalStop: true },
+      { id: "tyrodin_pm", section: "night", cat: "neck", title: "Tyrodin Creamy Lotion — Neck & Underarms", desc: "Apply overnight for 3 months to lighten AN patches.", duration: "3 Months", maxDays: 90 },
+      { id: "pellegard_pm", section: "night", cat: "face", title: "Pellegard-C Serum (Vitamin C) — Face", desc: "Apply 3–4 drops overnight on face.", duration: "2 Months", maxDays: 60 },
+      { id: "iluxe_eye", section: "night", cat: "face", title: "i-Luxe Under Eye Gel", desc: "Continue applying gently under eyes overnight.", duration: "2 Months", maxDays: 60 },
+      { id: "sleep_10pm", section: "night", cat: "lifestyle", title: "Sleep by 10:00 PM", desc: "Consistent early sleep supports hormone balance and skin repair.", duration: "Daily", maxDays: null }
+    ];
+
+    const COURSES = [
+      { label: "Tab. Dezlorid 5 mg (STOP at Day 5)", days: 5, critical: true },
+      { label: "Halox-F Cream on Leg Patches (STOP at Day 10)", days: 10, critical: true },
+      { label: "Hair Frizz Check (Start Curlzmoist if needed)", days: 14, critical: false },
+      { label: "Tab. O'Hydra (30–60 Days)", days: 60, critical: false },
+      { label: "Face Routine (Glogeous, Dewsoft, Pellegard-C)", days: 60, critical: false },
+      { label: "Doctor Revisit Window (60–75 Days)", days: 75, critical: false },
+      { label: "Tyrodin Creamy Lotion — Neck & Underarms", days: 90, critical: false },
+      { label: "Tab. Canthex (100 Days)", days: 100, critical: false }
+    ];
+
+    // State
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    }
+
+    let state = loadState();
+    let currentDate = todayStr();
+    let currentFilter = "all";
+    let matrixRange = 7;
+    let heatmapMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    // Google OAuth / Drive Runtime State
+    let accessToken = null;
+    let tokenClient = null;
+    let driveFolderId = null;
+    let driveFileId = null;
+    let syncTimer = null;
+
+    function defaultState() {
+      return {
+        startDate: "2026-12-29",
+        useCurlzmoist: false,
+        clientId: DEFAULT_GOOGLE_CLIENT_ID || "",
+        meta: { patientName: "", currentWeight: "79 kg", doctorNotes: "" },
+        days: {}, // { "YYYY-MM-DD": { done: { taskId: true }, hairWash: false } }
+        updatedAt: Date.now()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          meta: { ...defaultState().meta, ...(parsed.meta || {}) },
+          days: parsed.days || {}
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(triggerDriveSync = true) {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (triggerDriveSync && accessToken) {
+        clearTimeout(syncTimer);
+        setSyncPill("syncing", "Saving…");
+        syncTimer = setTimeout(() => syncWithDrive(false), 1800);
+      }
+    }
+
+    function getDayData(dateStr) {
+      if (!state.days[dateStr]) state.days[dateStr] = { done: {}, hairWash: false };
+      return state.days[dateStr];
+    }
+
+    function getTreatmentDayNumber(dateStr) {
+      const s = new Date(state.startDate + "T00:00:00");
+      const c = new Date(dateStr + "T00:00:00");
+      return Math.floor((c - s) / 86400000) + 1;
+    }
+
+    function getActiveTasksForDate(dateStr) {
+      const dayData = getDayData(dateStr);
+      const dayNum = getTreatmentDayNumber(dateStr);
+      return TASKS.filter(t => {
+        if (t.hairWashOnly && !dayData.hairWash) return false;
+        if (t.conditionalCurlz && !state.useCurlzmoist) return false;
+        return true;
+      }).map(t => ({
+        ...t,
+        isStopped: Boolean(t.maxDays && dayNum > t.maxDays)
+      }));
+    }
+
+    // Navigation
+    function switchTab(name) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.getElementById("nav-" + name).classList.add("active");
+      if (name === "analytics") renderAnalytics();
+      if (name === "letter") renderLetter();
+      if (name === "drive") renderDriveTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Date controls
+    function selectDate(val) {
+      if (!val) return;
+      currentDate = val;
+      renderToday();
+    }
+
+    function shiftDate(delta) {
+      const d = new Date(currentDate + "T00:00:00");
+      d.setDate(d.getDate() + delta);
+      currentDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      renderToday();
+    }
+
+    function toggleDayFlag(flag) {
+      const dd = getDayData(currentDate);
+      dd[flag] = !dd[flag];
+      saveState();
+      renderToday();
+    }
+
+    function toggleGlobalFlag(flag) {
+      state[flag] = !state[flag];
+      saveState();
+      renderToday();
+    }
+
+    function setFilter(cat, el) {
+      currentFilter = cat;
+      document.querySelectorAll("#filterChips .chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderToday();
+    }
+
+    function toggleTask(taskId, isStopped) {
+      if (isStopped) {
+        showToast("Course ended! Do not overuse steroid/short-course meds.");
+        return;
+      }
+      const dd = getDayData(currentDate);
+      dd.done[taskId] = !dd.done[taskId];
+      saveState();
+      const prevPct = parseInt(document.getElementById("progressPct").textContent, 10) || 0;
+      renderToday();
+      const newPct = parseInt(document.getElementById("progressPct").textContent, 10) || 0;
+      if (newPct === 100 && prevPct < 100) launchConfetti();
+    }
+
+    function renderToday() {
+      document.getElementById("datePicker").value = currentDate;
+      const dayNum = getTreatmentDayNumber(currentDate);
+      document.getElementById("dayBadge").textContent =
+        dayNum > 0 ? `Day ${dayNum} of Treatment (Start: ${state.startDate})` : `Before Start Date (${state.startDate})`;
+
+      const dd = getDayData(currentDate);
+      const washBtn = document.getElementById("washToggle");
+      washBtn.classList.toggle("on", !!dd.hairWash);
+      document.getElementById("washState").textContent = dd.hairWash ? "ON" : "OFF";
+
+      const curlzBtn = document.getElementById("curlzToggle");
+      curlzBtn.classList.toggle("on-pink", !!state.useCurlzmoist);
+      document.getElementById("curlzState").textContent = state.useCurlzmoist ? "ON" : "OFF";
+
+      const allDayTasks = getActiveTasksForDate(currentDate);
+      const actionable = allDayTasks.filter(t => !t.isStopped);
+      const doneCount = actionable.filter(t => dd.done[t.id]).length;
+      const pct = actionable.length ? Math.round((doneCount / actionable.length) * 100) : 0;
+
+      document.getElementById("progressPct").textContent = pct + "%";
+      document.getElementById("progressCount").textContent = `${doneCount} / ${actionable.length} completed`;
+      document.getElementById("progressBar").style.width = pct + "%";
+
+      // Safety alert
+      const alerts = [];
+      if (dayNum === 5) alerts.push("Last day of Tab. Dezlorid (Day 5 of 5). Stop after tonight.");
+      if (dayNum > 5 && dayNum <= 10) alerts.push("Tab. Dezlorid 5-day course is complete (auto-locked).");
+      if (dayNum === 10) alerts.push("Last night for Halox-F Cream (Day 10 of 10). Strictly STOP after tonight.");
+      if (dayNum > 10 && dayNum <= 15) alerts.push("Halox-F Cream 10-day course has ended and is locked to protect your skin.");
+      if (dayNum >= 14 && !state.useCurlzmoist) alerts.push("Week 2 reached! If hair frizz hasn't improved, toggle Curlzmoist Cream ON.");
+
+      document.getElementById("safetyAlertContainer").innerHTML = alerts.length
+        ? `<div class="safety-box">⚠️ ${alerts.join("<br>⚠️ ")}</div>` : "";
+
+      // Jump pills
+      document.getElementById("jumpBar").innerHTML = SECTIONS.map(s =>
+        `<button class="jump-pill" style="background:${s.bg}" onclick="document.getElementById('sec-${s.id}')?.scrollIntoView({behavior:'smooth',block:'start'})">${s.icon} ${s.title.split('. ')[1]}</button>`
+      ).join("");
+
+      // Filter tasks
+      const filtered = allDayTasks.filter(t => {
+        if (currentFilter === "all") return true;
+        if (currentFilter === "remaining") return !t.isStopped && !dd.done[t.id];
+        return t.cat === currentFilter;
+      });
+
+      const html = SECTIONS.map(sec => {
+        const secTasks = filtered.filter(t => t.section === sec.id);
+        if (!secTasks.length) return "";
+        const secAct = secTasks.filter(t => !t.isStopped);
+        const secDone = secAct.filter(t => dd.done[t.id]).length;
+
+        const cards = secTasks.map(t => {
+          const isDone = !!dd.done[t.id];
+          const cls = t.isStopped ? "stopped" : (isDone ? "done" : "");
+          const icon = t.isStopped ? "✕" : (isDone ? "✓" : "");
+          const durTag = t.isStopped
+            ? `<span class="tag warn">STOPPED (Course Over)</span>`
+            : `<span class="tag ${t.criticalStop ? "warn" : "info"}">${t.duration}</span>`;
+          const extraTag = t.hairWashOnly ? `<span class="tag ok">Hair Wash Day</span>` : "";
+
+          return `
+            <div class="task-card ${cls}" onclick="toggleTask('${t.id}', ${t.isStopped})">
+              <div class="check-circle">${icon}</div>
+              <div class="task-body">
+                <div class="task-title">${t.title}</div>
+                <div class="task-desc">${t.desc}</div>
+                <div class="task-tags">${durTag}${extraTag}</div>
+              </div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="section-block" id="sec-${sec.id}">
+            <div class="section-banner" style="background:${sec.bg}">
+              <div>
+                <h2>${sec.icon} ${sec.title}</h2>
+                <p>${sec.sub}</p>
+              </div>
+              <div class="section-counter">${secDone} / ${secAct.length}</div>
+            </div>
+            <div class="task-list">${cards}</div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("sectionsContainer").innerHTML = html ||
+        `<div class="card" style="text-align:center;color:var(--muted);font-weight:700;">All clear for this filter! 🎉</div>`;
+    }
+
+    // Analytics
+    function getCompletionPct(dateStr) {
+      const dd = state.days[dateStr];
+      if (!dd) return null;
+      const active = getActiveTasksForDate(dateStr).filter(t => !t.isStopped);
+      if (!active.length) return 0;
+      const done = active.filter(t => dd.done && dd.done[t.id]).length;
+      if (done === 0 && !Object.keys(dd.done || {}).length) return null;
+      return Math.round((done / active.length) * 100);
+    }
+
+    function renderAnalytics() {
+      const loggedDates = Object.keys(state.days).filter(d => getCompletionPct(d) !== null).sort();
+      const pcts = loggedDates.map(d => getCompletionPct(d));
+      const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+
+      // Streak (>=70%)
+      let streak = 0;
+      let cursor = new Date(todayStr() + "T00:00:00");
+      for (let i = 0; i < 365; i++) {
+        const ds = `${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,"0")}-${String(cursor.getDate()).padStart(2,"0")}`;
+        const p = getCompletionPct(ds);
+        if (p !== null && p >= 70) { streak++; }
+        else if (i > 0) { break; }
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      const dayNum = Math.max(1, getTreatmentDayNumber(todayStr()));
+      const revisitLeft = Math.max(0, 60 - dayNum);
+
+      document.getElementById("kpiStreak").textContent = streak + "d";
+      document.getElementById("kpiAvg").textContent = avg + "%";
+      document.getElementById("kpiDays").textContent = loggedDates.length;
+      document.getElementById("kpiRevisit").textContent = revisitLeft > 0 ? revisitLeft + "d" : "Due Now";
+
+      renderHeatmap();
+      renderMatrix();
+      renderCourses(dayNum);
+    }
+
+    function shiftMonth(delta) {
+      heatmapMonth = new Date(heatmapMonth.getFullYear(), heatmapMonth.getMonth() + delta, 1);
+      renderHeatmap();
+    }
+
+    function renderHeatmap() {
+      const y = heatmapMonth.getFullYear();
+      const m = heatmapMonth.getMonth();
+      const monthName = heatmapMonth.toLocaleString("en-IN", { month: "short", year: "numeric" });
+      document.getElementById("heatmapMonthLabel").textContent = monthName;
+
+      const firstDow = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const heads = ["S","M","T","W","T","F","S"].map(d => `<div class="hm-head">${d}</div>`).join("");
+      let cells = "<div></div>".repeat(firstDow);
+      const tStr = todayStr();
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ds = `${y}-${String(m+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+        const pct = getCompletionPct(ds);
+        let cls = "";
+        if (pct !== null && pct > 0) cls = pct >= 85 ? "lv3" : (pct >= 50 ? "lv2" : "lv1");
+        if (ds === tStr) cls += " today";
+        cells += `<div class="hm-cell ${cls}" onclick="jumpToDate('${ds}')" title="${ds}: ${pct ?? 0}%">${day}</div>`;
+      }
+      document.getElementById("heatmapGrid").innerHTML = heads + cells;
+    }
+
+    function jumpToDate(ds) {
+      currentDate = ds;
+      switchTab("today");
+      renderToday();
+    }
+
+    function setMatrixRange(n) {
+      matrixRange = n;
+      ["m7","m14","m30"].forEach(id => document.getElementById(id).classList.remove("active"));
+      document.getElementById("m" + n).classList.add("active");
+      renderMatrix();
+    }
+
+    function renderMatrix() {
+      const dates = [];
+      const base = new Date(todayStr() + "T00:00:00");
+      for (let i = matrixRange - 1; i >= 0; i--) {
+        const d = new Date(base);
+        d.setDate(d.getDate() - i);
+        dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);
+      }
+
+      const keyHabits = [
+        { id: "strength_30", label: "Strength 30m" },
+        { id: "canthex_am", label: "Tab. Canthex" },
+        { id: "uv_gold_face", label: "Face Sunscreen" },
+        { id: "uv_dtan_neck", label: "Neck Sunscreen" },
+        { id: "moisawave_1", label: "Moisawave (Legs)" },
+        { id: "halox_f", label: "Halox-F (10d)" },
+        { id: "tyrodin_pm", label: "Tyrodin (Neck)" },
+        { id: "pellegard_pm", label: "Pellegard-C" },
+        { id: "ohydra_pm", label: "Tab. O'Hydra" },
+        { id: "sleep_10pm", label: "Sleep 10 PM" }
+      ];
+
+      const head = `<tr><th>Habit</th>${dates.map(d => `<th>${d.slice(8)}</th>`).join("")}</tr>`;
+      const rows = keyHabits.map(h => {
+        const taskDef = TASKS.find(t => t.id === h.id);
+        const tds = dates.map(d => {
+          const dn = getTreatmentDayNumber(d);
+          const stopped = taskDef.maxDays && dn > taskDef.maxDays;
+          const hit = state.days[d]?.done?.[h.id];
+          return `<td><span class="m-dot ${hit ? "hit" : (stopped ? "stop" : "")}"></span></td>`;
+        }).join("");
+        return `<tr><td>${h.label}</td>${tds}</tr>`;
+      }).join("");
+
+      document.getElementById("matrixTable").innerHTML = head + rows;
+    }
+
+    function renderCourses(dayNum) {
+      document.getElementById("courseTimeline").innerHTML = COURSES.map(c => {
+        const pct = Math.min(100, Math.max(0, Math.round((dayNum / c.days) * 100)));
+        const ended = dayNum > c.days;
+        const status = ended ? (c.critical ? "STOPPED" : "Completed") : `Day ${Math.min(dayNum, c.days)} / ${c.days}`;
+        return `
+          <div class="course-row">
+            <div class="course-top">
+              <span>${c.label}</span>
+              <span style="color:${ended && c.critical ? "#dc2626" : "var(--muted)"}">${status}</span>
+            </div>
+            <div class="course-bar"><div class="course-fill ${ended && c.critical ? "ended" : ""}" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("");
+    }
+
+    // Revisit Letter
+    function saveMeta() {
+      state.meta.patientName = document.getElementById("patientName").value;
+      state.meta.currentWeight = document.getElementById("currentWeight").value;
+      state.meta.doctorNotes = document.getElementById("doctorNotes").value;
+      saveState();
+      renderLetter();
+    }
+
+    function buildLetterSummary() {
+      const loggedDates = Object.keys(state.days).filter(d => getCompletionPct(d) !== null).sort();
+      const pcts = loggedDates.map(d => getCompletionPct(d));
+      const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+      const dayNum = Math.max(1, getTreatmentDayNumber(todayStr()));
+
+      const countHabit = id => loggedDates.filter(d => state.days[d]?.done?.[id]).length;
+      return {
+        loggedCount: loggedDates.length,
+        avg,
+        dayNum,
+        dezDays: countHabit("dezlorid_am"),
+        haloxDays: countHabit("halox_f"),
+        canthexDays: countHabit("canthex_am"),
+        ohydraDays: countHabit("ohydra_pm"),
+        tyrodinDays: countHabit("tyrodin_pm"),
+        sunscreenDays: countHabit("uv_gold_face"),
+        exerciseDays: countHabit("strength_30"),
+        sleepDays: countHabit("sleep_10pm")
+      };
+    }
+
+    function renderLetter() {
+      document.getElementById("patientName").value = state.meta.patientName || "";
+      document.getElementById("currentWeight").value = state.meta.currentWeight || "79 kg";
+      document.getElementById("doctorNotes").value = state.meta.doctorNotes || "";
+
+      const s = buildLetterSummary();
+      const pName = state.meta.patientName || "Patient";
+      const wt = state.meta.currentWeight || "79 kg";
+      const notes = state.meta.doctorNotes || "No adverse reactions noted.";
+
+      document.getElementById("letterPaper").innerHTML = `
+        <div class="letter-head">
+          <div>
+            <strong style="font-size:16px;">Follow-Up Adherence Report</strong><br/>
+            <span style="color:var(--muted);font-size:12px;">To: Dr. Kunal Bhandari — Suvin Skin &amp; Hair Clinic</span>
+          </div>
+          <div style="text-align:right;font-size:12px;color:var(--muted);">
+            <strong>Date:</strong> ${todayStr()}<br/>
+            <strong>Treatment Start:</strong> ${state.startDate} (Day ${s.dayNum})
+          </div>
+        </div>
+        <p style="margin-top:0;"><strong>Patient:</strong> ${pName} &nbsp;|&nbsp; <strong>Current Weight:</strong> ${wt} (Baseline: 79 kg)<br/>
+        <strong>Days Tracked:</strong> ${s.loggedCount} days &nbsp;|&nbsp; <strong>Overall Adherence:</strong> ${s.avg}%</p>
+
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0;">
+          <thead>
+            <tr style="background:#f3f5fa;text-align:left;">
+              <th style="padding:7px;border:1px solid #d9deec;">Prescribed Item</th>
+              <th style="padding:7px;border:1px solid #d9deec;">Days Logged</th>
+              <th style="padding:7px;border:1px solid #d9deec;">Target Course</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">Tab. Dezlorid 5 mg</td><td style="padding:7px;border:1px solid #d9deec;">${s.dezDays} days</td><td style="padding:7px;border:1px solid #d9deec;">5 days (Stopped)</td></tr>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">Halox-F Cream (Leg patches)</td><td style="padding:7px;border:1px solid #d9deec;">${s.haloxDays} nights</td><td style="padding:7px;border:1px solid #d9deec;">10 days ONLY (Stopped)</td></tr>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">Tab. Canthex (Morning)</td><td style="padding:7px;border:1px solid #d9deec;">${s.canthexDays} days</td><td style="padding:7px;border:1px solid #d9deec;">100 days</td></tr>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">Tab. O'Hydra (Night)</td><td style="padding:7px;border:1px solid #d9deec;">${s.ohydraDays} nights</td><td style="padding:7px;border:1px solid #d9deec;">30–60 days</td></tr>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">Tyrodin Creamy Lotion (Neck/Axilla)</td><td style="padding:7px;border:1px solid #d9deec;">${s.tyrodinDays} nights</td><td style="padding:7px;border:1px solid #d9deec;">3 months</td></tr>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">UV Doux Sunscreens (9 AM)</td><td style="padding:7px;border:1px solid #d9deec;">${s.sunscreenDays} days</td><td style="padding:7px;border:1px solid #d9deec;">Daily</td></tr>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">30 Mins Strength Training</td><td style="padding:7px;border:1px solid #d9deec;">${s.exerciseDays} days</td><td style="padding:7px;border:1px solid #d9deec;">Daily</td></tr>
+            <tr><td style="padding:7px;border:1px solid #d9deec;">Sleep by 10:00 PM</td><td style="padding:7px;border:1px solid #d9deec;">${s.sleepDays} nights</td><td style="padding:7px;border:1px solid #d9deec;">Daily</td></tr>
+          </tbody>
+        </table>
+
+        <p style="margin-bottom:0;"><strong>Patient Observations / Notes:</strong><br/>${notes.replace(/\n/g, "<br/>")}</p>
+      `;
+    }
+
+    function copyLetterText() {
+      const s = buildLetterSummary();
+      const text = [
+        `Follow-Up Adherence Report — Dr. Kunal Bhandari (Suvin Skin & Hair Clinic)`,
+        `Patient: ${state.meta.patientName || "Patient"} | Weight: ${state.meta.currentWeight || "79 kg"}`,
+        `Treatment Start: ${state.startDate} (Day ${s.dayNum}) | Days Tracked: ${s.loggedCount} | Adherence: ${s.avg}%`,
+        `• Dezlorid: ${s.dezDays}/5d | Halox-F: ${s.haloxDays}/10d`,
+        `• Canthex: ${s.canthexDays}/100d | O'Hydra: ${s.ohydraDays}/60d | Tyrodin: ${s.tyrodinDays}/90d`,
+        `• Sunscreens: ${s.sunscreenDays}d | Strength 30m: ${s.exerciseDays}d | Sleep 10 PM: ${s.sleepDays}d`,
+        `Notes: ${state.meta.doctorNotes || "None"}`
+      ].join("\n");
+      navigator.clipboard.writeText(text).then(() => showToast("Report copied for WhatsApp!"));
+    }
+
+    // Drive & Settings
+    function renderDriveTab() {
+      document.getElementById("clientIdInput").value = state.clientId || DEFAULT_GOOGLE_CLIENT_ID || "";
+      document.getElementById("startDateInput").value = state.startDate;
+    }
+
+    function saveClientId() {
+      state.clientId = document.getElementById("clientIdInput").value.trim();
+      saveState(false);
+    }
+
+    function updateStartDate(val) {
+      if (!val) return;
+      state.startDate = val;
+      saveState();
+      renderToday();
+      showToast("Start date updated!");
+    }
+
+    function setSyncPill(mode, text) {
+      const pill = document.getElementById("syncPill");
+      pill.className = "sync-pill " + (mode || "");
+      document.getElementById("syncPillText").textContent = text;
+    }
+
+    function signInGoogle() {
+      const clientId = (state.clientId || DEFAULT_GOOGLE_CLIENT_ID || "").trim();
+      if (!clientId) {
+        showToast("Enter your Google OAuth Client ID first.");
+        return;
+      }
+      if (!window.google?.accounts?.oauth2) {
+        showToast("Google sign-in script still loading — check internet.");
+        return;
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: DRIVE_SCOPE,
+        callback: async (resp) => {
+          if (resp.error) {
+            showToast("Google sign-in failed: " + resp.error);
+            return;
+          }
+          accessToken = resp.access_token;
+          document.getElementById("driveStatusBox").textContent = "✅ Signed in to Google Drive! Syncing your private vault…";
+          await syncWithDrive(true);
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: "consent" });
+    }
+
+    async function driveFetch(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: { Authorization: "Bearer " + accessToken, ...(opts.headers || {}) }
+      });
+      if (!res.ok) throw new Error("Drive API " + res.status);
+      return res;
+    }
+
+    async function ensureDriveFolder() {
+      if (driveFolderId) return driveFolderId;
+      const q = encodeURIComponent(`name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+      const data = await res.json();
+      if (data.files && data.files.length) {
+        driveFolderId = data.files[0].id;
+        return driveFolderId;
+      }
+      const createRes = await driveFetch("https://www.googleapis.com/drive/v3/files", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" })
+      });
+      const created = await createRes.json();
+      driveFolderId = created.id;
+      return driveFolderId;
+    }
+
+    async function syncWithDrive(pullFirst = false) {
+      if (!accessToken) {
+        showToast("Sign in with Google Drive first.");
+        return;
+      }
+      try {
+        setSyncPill("syncing", "Syncing…");
+        const folderId = await ensureDriveFolder();
+        const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and '${folderId}' in parents and trashed=false`);
+        const searchRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,modifiedTime)`);
+        const searchData = await searchRes.json();
+        driveFileId = searchData.files?.[0]?.id || null;
+
+        if (pullFirst && driveFileId) {
+          const dlRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`);
+          const remote = await dlRes.json();
+          if (remote && remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
+            state = { ...defaultState(), ...remote, clientId: state.clientId || remote.clientId };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderToday();
+          }
+        }
+
+        const payload = JSON.stringify(state, null, 2);
+        if (driveFileId) {
+          await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: payload
+          });
+        } else {
+          const form = new FormData();
+          form.append("metadata", new Blob([JSON.stringify({ name: DRIVE_FILE_NAME, parents: [folderId] })], { type: "application/json" }));
+          form.append("file", new Blob([payload], { type: "application/json" }));
+          const upRes = await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+            method: "POST", body: form
+          });
+          const upData = await upRes.json();
+          driveFileId = upData.id;
+        }
+
+        const stamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setSyncPill("synced", "Synced");
+        document.getElementById("driveStatusBox").textContent = `✅ Synced to your Drive folder "${DRIVE_FOLDER_NAME}" at ${stamp}.`;
+      } catch (err) {
+        setSyncPill("", "Sync Error");
+        document.getElementById("driveStatusBox").textContent = "⚠️ Sync failed: " + err.message;
+      }
+    }
+
+    async function uploadPrescriptionToDrive(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (!accessToken) {
+        showToast("Sign in with Google Drive first to upload.");
+        input.value = "";
+        return;
+      }
+      try {
+        setSyncPill("syncing", "Uploading…");
+        const folderId = await ensureDriveFolder();
+        const form = new FormData();
+        form.append("metadata", new Blob([JSON.stringify({ name: file.name, parents: [folderId] })], { type: "application/json" }));
+        form.append("file", file);
+        await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+          method: "POST", body: form
+        });
+        setSyncPill("synced", "Synced");
+        showToast("Uploaded to SkinHairTracker_Vault!");
+      } catch (err) {
+        setSyncPill("", "Upload Error");
+        showToast("Upload failed: " + err.message);
+      } finally {
+        input.value = "";
+      }
+    }
+
+    // Share & JSON Backup
+    function shareAppLink() {
+      const url = window.location.href;
+      const msg = `Track your daily Skin & Hair Care Routine here: ${url}`;
+      if (navigator.share) {
+        navigator.share({ title: "CareTrack Routine", text: "Daily Skin & Hair Care Tracker", url }).catch(() => {});
+      } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `caretrack_backup_${todayStr()}.json`;
+      a.click();
+      showToast("Backup downloaded!");
+    }
+
+    function importBackup(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          renderToday();
+          showToast("Backup restored!");
+        } catch {
+          showToast("Invalid backup JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      input.value = "";
+    }
+
+    // Toast & Confetti
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 120,
+        r: 4 + Math.random() * 5,
+        vy: 3 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 3,
+        color: ["#ff4d6d","#ffd200","#38ef7d","#00b4db","#8f94fb","#ec008c"][Math.floor(Math.random()*6)]
+      }));
+      let frames = 0;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+        });
+        if (++frames < 110) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      frame();
+      showToast("100% Complete! Amazing job today! 🎉");
+    }
+
+    // Init
+    renderToday();
+  </script>
+</body>
+</html>
